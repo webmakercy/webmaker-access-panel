@@ -14,9 +14,10 @@
 			return !n.closest(SKIP) && !n.querySelector(SEL) && n.getClientRects().length && /[\p{L}\p{N}]/u.test(n.innerText);
 		});
 	}
-	function parts(n) {
+	function parts(n, lang) {
 		var out = [];
-		(n.innerText.replace(/\s+/g, ' ').trim().match(/[^.!?;:…]+[.!?;:…]*\s*|[.!?;:…]+\s*/g) || []).forEach(function (s) {
+		/* A sentence ends where a space follows, so 338.000 and 4.1% stay whole. */
+		(window.WMAP_SAY(n.innerText, lang, window.WMAP.say).match(/.+?(?:[.!?;:…]+["”»)\]]*(?=\s|$)\s*|$)/g) || []).forEach(function (s) {
 			while (s.length > 200) { var c = s.lastIndexOf(' ', 200); c = c < 40 ? 200 : c; out.push(s.slice(0, c)); s = s.slice(c); }
 			if (out.length && (out[out.length - 1] + s).length < 160) { out[out.length - 1] += s; } else { out.push(s); }
 		});
@@ -42,7 +43,7 @@
 	function speak() {
 		var id = ++run, b = blocks[at];
 		if (!b) { finish(true); return; }
-		var p = parts(b), lang = langOf(b), v = voiceFor(lang);
+		var lang = langOf(b), p = parts(b, lang), v = voiceFor(lang);
 		if (part >= p.length) { at++; part = 0; speak(); return; }
 		if (part === 0 || marked !== b) { mark(b); }
 		var u = new SpeechSynthesisUtterance(p[part]);

@@ -3,7 +3,7 @@
  * Plugin Name: WebMaker Access Panel
  * Plugin URI: https://github.com/webmakercy/webmaker-access-panel
  * Description: Reading and display options for visitors: text size, spacing, readable font, contrast, links, motion, cursor and reading guide, plus a Listen button that reads the page aloud. Runs entirely on your own site, with no outside requests on the front end.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: WebMakerCY
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WMAP_VERSION', '1.1.0' );
+define( 'WMAP_VERSION', '1.2.0' );
 
 require_once __DIR__ . '/plugin-update-checker/plugin-update-checker.php';
 \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
@@ -29,7 +29,7 @@ require_once __DIR__ . '/plugin-update-checker/plugin-update-checker.php';
 
 function wmap_options() {
 	$saved = get_option( 'wmap_options', array() );
-	return wp_parse_args( is_array( $saved ) ? $saved : array(), array( 'side' => 'left', 'color' => '#1F2937', 'offset' => 20, 'listen' => 1 ) );
+	return wp_parse_args( is_array( $saved ) ? $saved : array(), array( 'side' => 'left', 'color' => '#1F2937', 'offset' => 20, 'listen' => 1, 'say' => '' ) );
 }
 
 /** Texts for the visitor's page language. Unknown languages get English. */
@@ -61,7 +61,8 @@ function wmap_assets() {
 	wp_enqueue_style( 'wmap', $base . 'page.css', array(), WMAP_VERSION );
 	wp_enqueue_script( 'wmap', $base . 'panel.js', array(), WMAP_VERSION, true );
 	if ( wmap_options()['listen'] ) {
-		wp_enqueue_script( 'wmap-listen', $base . 'listen.js', array( 'wmap' ), WMAP_VERSION, true );
+		wp_enqueue_script( 'wmap-speech', $base . 'speech.js', array(), WMAP_VERSION, true );
+		wp_enqueue_script( 'wmap-listen', $base . 'listen.js', array( 'wmap', 'wmap-speech' ), WMAP_VERSION, true );
 	}
 	wp_add_inline_script( 'wmap', 'window.WMAP=' . wp_json_encode( array_merge( wmap_options(), array( 'text' => wmap_texts() ) ) ) . ';', 'before' );
 }
@@ -75,6 +76,7 @@ function wmap_sanitize( $in ) {
 		'color'  => $color ? $color : '#1F2937',
 		'offset' => min( 300, absint( isset( $in['offset'] ) ? $in['offset'] : 20 ) ),
 		'listen' => empty( $in['listen'] ) ? 0 : 1,
+		'say'    => isset( $in['say'] ) ? sanitize_textarea_field( $in['say'] ) : '',
 	);
 }
 
@@ -99,6 +101,7 @@ function wmap_settings_page() {
 				<tr><th><label for="wmap-offset"><?php esc_html_e( 'Distance from the bottom (px)', 'webmaker-access-panel' ); ?></label></th><td><input id="wmap-offset" type="number" min="0" max="300" name="wmap_options[offset]" value="<?php echo esc_attr( $o['offset'] ); ?>"></td></tr>
 				<tr><th><label for="wmap-color"><?php esc_html_e( 'Colour (choose a dark one: the text on it is white)', 'webmaker-access-panel' ); ?></label></th><td><input id="wmap-color" type="color" name="wmap_options[color]" value="<?php echo esc_attr( $o['color'] ); ?>"></td></tr>
 				<tr><th><?php esc_html_e( 'Listen button', 'webmaker-access-panel' ); ?></th><td><label><input type="checkbox" name="wmap_options[listen]" value="1" <?php checked( $o['listen'] ); ?>> <?php esc_html_e( 'Read pages aloud, with the voices of the visitor\'s device', 'webmaker-access-panel' ); ?></label></td></tr>
+				<tr><th><label for="wmap-say"><?php esc_html_e( 'Pronunciation', 'webmaker-access-panel' ); ?></label></th><td><textarea id="wmap-say" name="wmap_options[say]" rows="6" class="large-text code" aria-describedby="wmap-say-help"><?php echo esc_textarea( $o['say'] ); ?></textarea><p class="description" id="wmap-say-help"><?php esc_html_e( 'How Listen should say a word: one per line, "word = how to say it". Start with a language code to limit it to one language, e.g. "el: GPS = τζι πι ες". The page text does not change.', 'webmaker-access-panel' ); ?></p></td></tr>
 			</table>
 			<?php submit_button(); ?>
 		</form>

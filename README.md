@@ -7,6 +7,7 @@ A small WordPress plugin that gives visitors reading and display options: text s
 - Choices are kept in the visitor's own browser (`localStorage`), and only after they choose something.
 - Texts in English, Greek, Italian, Polish, Swedish and Czech, following the page language.
 - Listen uses the voices of the visitor's device. Which languages work depends on the device. The plugin prefers voices that run on the device; some browsers also offer online voices, and those send the text to the browser's maker.
+- Listen says written shorthand the way a person would ("εκπαιδευτές/τριες", "e.g.", "< 20"): rules in `assets/speech.js`. Extra words can be added under **Pronunciation** in the settings.
 - Position, colour and Listen on/off: **Settings → Access Panel**.
 
 The panel is a help for visitors. It does not replace accessible content and code, and does not make a site WCAG compliant by itself.
