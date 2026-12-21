@@ -18,4 +18,6 @@ html[data-wmap-contrast] body :is(button,input,select,textarea,.elementor-button
 html[data-wmap-contrast] body :is(a,button,[role="button"]) svg:not([fill="none"]) :is(path,rect,circle){fill:currentColor!important}
 html[data-wmap-contrast] body :focus-visible{outline:3px solid var(--wl)!important;outline-offset:3px!important}
 html[data-wmap-contrast="dark"] body img{background-color:#fff!important}
+body [data-wmap-reading]{outline:3px solid #b45f00!important;outline-offset:5px!important;border-radius:2px}
+html[data-wmap-contrast="dark"] body [data-wmap-reading]{outline-color:#ffe45c!important}
 @media print{wm-access{display:none!important}}

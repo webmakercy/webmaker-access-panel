@@ -17,6 +17,8 @@
 		'button{font-size:16px;cursor:pointer;color:#1a1a1a;background:#fff;border:1px solid #6b6b6b;border-radius:8px;min-height:44px;padding:8px 12px}' +
 		'button:focus-visible,h2:focus-visible{outline:3px solid #fff;outline-offset:0;box-shadow:0 0 0 6px #000}' +
 		'.open{width:52px;height:52px;padding:0;border:2px solid #fff;border-radius:14px;background:var(--c);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);display:grid;place-items:center}' +
+		'.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:calc(100vw - 32px);flex-direction:' + (side === 'right' ? 'row-reverse' : 'row') + '}.bar .l{background:var(--c);color:#fff;border:2px solid #fff;border-radius:14px;height:52px;padding:0 16px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px}' +
+		'.play{display:flex;align-items:center;gap:6px;background:#fff;color:#1a1a1a;border:2px solid var(--c);border-radius:14px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.35)}.play button{width:44px;height:44px;padding:0;display:grid;place-items:center}.play .rate{width:60px;font-weight:600}.none{background:#fff;color:#1a1a1a;border:2px solid var(--c);border-radius:10px;margin:0;padding:8px 10px;max-width:230px}' +
 		'.panel{position:absolute;' + side + ':0;bottom:62px;width:min(330px,calc(100vw - 32px));max-height:calc(100vh - ' + ((+cfg.offset || 0) + 80) + 'px);overflow:auto;background:#fff;color:#1a1a1a;border:2px solid var(--c);border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}' +
 		'.top,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}h2{font-size:19px;margin:0}' +
 		'.row{margin-top:12px}.name{font-weight:600}.step{display:flex;align-items:center;gap:8px}.step button{min-width:44px;font-weight:700}output{min-width:52px;text-align:center}' +
@@ -93,8 +95,10 @@
 	document.addEventListener('pointermove', function (e) { moveGuide(e.clientY); }, { passive: true });
 	document.addEventListener('focusin', function (e) { if (e.target !== host && e.target.getBoundingClientRect) { var r = e.target.getBoundingClientRect(); moveGuide(r.top + r.height / 2); } });
 
-	sh.append(style, opener, panel, live, guide);
+	var bar = el('div', { 'class': 'bar' }, opener);
+	sh.append(style, bar, panel, live, guide);
 	guide.style.top = '40%';
 	draw();
 	document.body.append(host);
+	window.WMAP_UI = { el: el, bar: bar, text: t, say: function (m) { live.textContent = ''; setTimeout(function () { live.textContent = m; }, 100); } };
 })();

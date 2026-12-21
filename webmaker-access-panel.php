@@ -2,8 +2,8 @@
 /**
  * Plugin Name: WebMaker Access Panel
  * Plugin URI: https://github.com/webmakercy/webmaker-access-panel
- * Description: Reading and display options for visitors: text size, spacing, readable font, contrast, links, motion, cursor and reading guide. Runs entirely on your own site, with no outside requests on the front end.
- * Version: 1.0.0
+ * Description: Reading and display options for visitors: text size, spacing, readable font, contrast, links, motion, cursor and reading guide, plus a Listen button that reads the page aloud. Runs entirely on your own site, with no outside requests on the front end.
+ * Version: 1.1.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: WebMakerCY
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WMAP_VERSION', '1.0.0' );
+define( 'WMAP_VERSION', '1.1.0' );
 
 require_once __DIR__ . '/plugin-update-checker/plugin-update-checker.php';
 \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
@@ -29,7 +29,7 @@ require_once __DIR__ . '/plugin-update-checker/plugin-update-checker.php';
 
 function wmap_options() {
 	$saved = get_option( 'wmap_options', array() );
-	return wp_parse_args( is_array( $saved ) ? $saved : array(), array( 'side' => 'left', 'color' => '#1F2937', 'offset' => 20 ) );
+	return wp_parse_args( is_array( $saved ) ? $saved : array(), array( 'side' => 'left', 'color' => '#1F2937', 'offset' => 20, 'listen' => 1 ) );
 }
 
 /** Texts for the visitor's page language. Unknown languages get English. */
@@ -60,6 +60,9 @@ function wmap_assets() {
 	$base = plugin_dir_url( __FILE__ ) . 'assets/';
 	wp_enqueue_style( 'wmap', $base . 'page.css', array(), WMAP_VERSION );
 	wp_enqueue_script( 'wmap', $base . 'panel.js', array(), WMAP_VERSION, true );
+	if ( wmap_options()['listen'] ) {
+		wp_enqueue_script( 'wmap-listen', $base . 'listen.js', array( 'wmap' ), WMAP_VERSION, true );
+	}
 	wp_add_inline_script( 'wmap', 'window.WMAP=' . wp_json_encode( array_merge( wmap_options(), array( 'text' => wmap_texts() ) ) ) . ';', 'before' );
 }
 add_action( 'wp_enqueue_scripts', 'wmap_assets' );
@@ -71,6 +74,7 @@ function wmap_sanitize( $in ) {
 		'side'   => isset( $in['side'] ) && 'right' === $in['side'] ? 'right' : 'left',
 		'color'  => $color ? $color : '#1F2937',
 		'offset' => min( 300, absint( isset( $in['offset'] ) ? $in['offset'] : 20 ) ),
+		'listen' => empty( $in['listen'] ) ? 0 : 1,
 	);
 }
 
@@ -94,6 +98,7 @@ function wmap_settings_page() {
 				<tr><th><label for="wmap-side"><?php esc_html_e( 'Side of the screen', 'webmaker-access-panel' ); ?></label></th><td><select id="wmap-side" name="wmap_options[side]"><option value="left" <?php selected( $o['side'], 'left' ); ?>><?php esc_html_e( 'Left', 'webmaker-access-panel' ); ?></option><option value="right" <?php selected( $o['side'], 'right' ); ?>><?php esc_html_e( 'Right', 'webmaker-access-panel' ); ?></option></select></td></tr>
 				<tr><th><label for="wmap-offset"><?php esc_html_e( 'Distance from the bottom (px)', 'webmaker-access-panel' ); ?></label></th><td><input id="wmap-offset" type="number" min="0" max="300" name="wmap_options[offset]" value="<?php echo esc_attr( $o['offset'] ); ?>"></td></tr>
 				<tr><th><label for="wmap-color"><?php esc_html_e( 'Colour (choose a dark one: the text on it is white)', 'webmaker-access-panel' ); ?></label></th><td><input id="wmap-color" type="color" name="wmap_options[color]" value="<?php echo esc_attr( $o['color'] ); ?>"></td></tr>
+				<tr><th><?php esc_html_e( 'Listen button', 'webmaker-access-panel' ); ?></th><td><label><input type="checkbox" name="wmap_options[listen]" value="1" <?php checked( $o['listen'] ); ?>> <?php esc_html_e( 'Read pages aloud, with the voices of the visitor\'s device', 'webmaker-access-panel' ); ?></label></td></tr>
 			</table>
 			<?php submit_button(); ?>
 		</form>
